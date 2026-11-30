@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Web + Reels</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #111b21;
+      --bg-sidebar: #111b21;
+      --bg-header: #202c33;
+      --bg-chat: #0b141a;
+      --bg-hover: #202c33;
+      --bg-active: #2a3942;
+      --bg-input: #2a3942;
+      --bg-card: #202c33;
+      --text-primary: #e9edef;
+      --text-secondary: #8696a0;
+      --border-color: #2a3942;
+      --accent-green: #00a884;
+      --accent-green-hover: #06cf9c;
+      --msg-out: #005c4b;
+      --msg-in: #202c33;
+    }
+
+    body.light-mode {
+      --bg-app: #f0f2f5;
+      --bg-sidebar: #ffffff;
+      --bg-header: #f0f2f5;
+      --bg-chat: #efeae2;
+      --bg-hover: #f5f6f6;
+      --bg-active: #f0f2f5;
+      --bg-input: #ffffff;
+      --bg-card: #ffffff;
+      --text-primary: #111b21;
+      --text-secondary: #54656f;
+      --border-color: #e9edef;
+      --accent-green: #00a884;
+      --accent-green-hover: #008f6f;
+      --msg-out: #d9fdd3;
+      --msg-in: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= AUTH / LOGIN SCREEN ================= */
+    .wa-login-page {
+      min-height: 100vh;
+      background-color: #111b21;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .wa-login-header-bar {
+      width: 100%;
+      height: 220px;
+      background-color: #00a884;
+      padding: 28px 15%;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .wa-header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .wa-header-brand svg {
+      background: #fff;
+      border-radius: 50%;
+      padding: 3px;
+    }
+
+    .wa-login-container {
+      width: 90%;
+      max-width: 920px;
+      margin-top: -125px;
+      margin-bottom: 40px;
+      z-index: 2;
+    }
+
+    .wa-qr-main-card {
+      background-color: #ffffff;
+      color: #111b21;
+      border-radius: 6px;
+      box-shadow: 0 17px 50px 0 rgba(11, 20, 26, 0.25);
+      padding: 48px 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .wa-qr-left {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .wa-qr-left h2,
+    .wa-qr-main-card h2 {
+      font-size: 1.75rem;
+      font-weight: 300;
+      color: #41525d;
+      margin-bottom: 28px;
+    }
+
+    .wa-login-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 1.05rem;
+      color: #3b4a54;
+    }
+
+    .wa-login-steps li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-num {
+      font-weight: 600;
+      color: #00a884;
+    }
+
+    .wa-phone-login-link {
+      color: #00a884;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .wa-phone-login-link:hover {
+      text-decoration: underline;
+    }
+
+    .wa-qr-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wa-qr-code-box {
+      padding: 16px;
+      border: 1px solid #e9edef;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+
+    .wa-qr-code-box:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 24px rgba(0, 168, 132, 0.2);
+    }
+
+    .wa-scan-hint {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #667781;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #54656f;
+    }
+
+    .custom-input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d7db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fff;
+      color: #111b21;
+    }
+
+    .modal .custom-input-field {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .custom-input-field:focus {
+      border-color: #00a884;
+    }
+
+    .btn-colorful-gradient {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #00a884, #008069);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-colorful-gradient:hover {
+      opacity: 0.92;
+    }
+
+    .btn-colorful-gradient:active {
+      transform: scale(0.99);
+    }
+
+    /* ================= MAIN APP LAYOUT ================= */
+    .app-container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      background-color: var(--bg-app);
+    }
+
+    /* Navigation Rail */
+    .nav-rail {
+      width: 64px;
+      background-color: var(--bg-header);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      flex-shrink: 0;
+    }
+
+    .nav-top,
+    .nav-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-rail-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+      font-size: 1.1rem;
+    }
+
+    .nav-rail-btn:hover,
+    .nav-rail-btn.active {
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+    }
+
+    .ai-rail-btn {
+      color: #38bdf8;
+    }
+
+    .user-Badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 360px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      height: 60px;
+      padding: 0 16px;
+      background-color: var(--bg-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      color: #fff;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+    }
+
+    .search-box {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      background-color: var(--bg-header);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .contact-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.15s;
+    }
+
+    .contact-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .contact-item.active {
+      background-color: var(--bg-active);
+    }
+
+    .contact-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .contact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .contact-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .contact-time {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .contact-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Nav in Sidebar */
+    .wa-bottom-nav {
+      display: flex;
+      padding: 10px;
+      gap: 8px;
+      background-color: var(--bg-header);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .wa-bot-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .wa-bot-btn.active {
+      background-color: var(--accent-green);
+      color: #fff;
+    }
+
+    .upload-bot-btn {
+      background-color: #2563eb;
+      color: #fff;
+    }
+
+    .upload-bot-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* Main View & Chat */
+    .main-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-chat);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h2 {
+      color: var(--text-primary);
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .active-chat {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .chat-header {
+      height: 60px;
+      padding: 0 20px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .chat-header-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-text {
+      font-size: 0.8rem;
+      color: var(--accent-green);
+    }
+
+    .messages-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 68%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      line-height: 1.4;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .msg-in {
+      align-self: flex-start;
+      background-color: var(--msg-in);
+      border-top-left-radius: 0;
+    }
+
+    .msg-out {
+      align-self: flex-end;
+      background-color: var(--msg-out);
+      border-top-right-radius: 0;
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .message-composer {
+      padding: 12px 16px;
+      background-color: var(--bg-header);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .message-composer input {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 24px;
+      border: none;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--accent-green);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= REELS VIEW ================= */
+    .reels-view {
+      background-color: #000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reels-top-bar {
+      height: 60px;
+      padding: 0 24px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .btn-upload-top {
+      background: linear-gradient(135deg, #00a884, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-upload-top:hover {
+      opacity: 0.9;
+    }
+
+    .reels-feed-container {
+      flex: 1;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 24px;
+    }
+
+    .reel-card {
+      scroll-snap-align: center;
+      width: 100%;
+      max-width: 400px;
+      height: calc(100vh - 100px);
+      min-height: 520px;
+      background-color: #141414;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      border: 1px solid #2a3942;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reel-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      cursor: pointer;
+    }
+
+    .reel-overlay-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 65px;
+      padding: 24px 16px 18px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .reel-author-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .reel-author-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .reel-caption-text {
+      font-size: 0.92rem;
+      line-height: 1.35;
+      color: #f1f5f9;
+    }
+
+    .reel-actions-sidebar {
+      position: absolute;
+      right: 12px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .reel-action-btn {
+      background: rgba(30, 41, 59, 0.75);
+      border: none;
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .reel-action-btn:hover {
+      transform: scale(1.08);
+      background: rgba(0, 168, 132, 0.8);
+    }
+
+    .reel-action-btn.liked {
+      color: #ff3b5c;
+    }
+
+    .reel-action-count {
+      font-size: 0.72rem;
+      margin-top: 3px;
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    /* ================= PROFILE PAGE ================= */
+    .profile-full-view {
+      overflow-y: auto;
+      background-color: var(--bg-app);
+    }
+
+    .profile-page-body {
+      max-width: 720px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+
+    .profile-card-large {
+      background-color: var(--bg-card);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      border: 1px solid var(--border-color);
+    }
+
+    .profile-avatar-wrapper {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .profile-big-avatar {
+      width: 110px;
+      height: 110px;
+      font-size: 2.5rem;
+    }
+
+    .upload-photo-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: var(--accent-green);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-details-section {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-details-section label {
+      font-size: 0.8rem;
+      color: var(--accent-green);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .profile-input-editable {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .profile-input-editable:focus {
+      border-color: var(--accent-green);
+    }
+
+    .profile-input-editable[readonly] {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .profile-actions-row {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-save-profile {
+      background-color: var(--accent-green);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-save-profile:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-save-profile:active {
+      transform: scale(0.98);
+    }
+
+    .save-status-hint {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .profile-my-reels-section {
+      margin-top: 28px;
+    }
+
+    .profile-my-reels-section h3 {
+      margin-bottom: 14px;
+    }
+
+    .my-reels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .my-reel-thumb {
+      aspect-ratio: 9/16;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    .my-reel-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .my-reel-thumb-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      font-size: 0.78rem;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-logout-danger {
+      background-color: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 11px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= MODALS ================= */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .upload-dropzone {
+      border: 2px dashed var(--accent-green);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(0, 168, 132, 0.06);
+      transition: background 0.2s;
+    }
+
+    .upload-dropzone:hover {
+      background: rgba(0, 168, 132, 0.14);
+    }
+
+    .share-contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .share-contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-input);
+    }
+
+    .btn-send-small {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Status Viewer */
+    .status-viewer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-viewer-content {
+      width: 100%;
+      max-width: 420px;
+      height: 85vh;
+      background: #111b21;
+      border-radius: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .status-close-btn {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      color: #fff;
+      font-size: 1.4rem;
+    }
+
+    .status-ring {
+      border: 2.5px solid #00a884;
+      padding: 2px;
+    }
+
+    /* Toast notification */
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #00a884;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      z-index: 999;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body class="dark-mode">
+  <!-- ================= AUTH / LOGIN & REGISTER SCREEN ================= -->
+  <div id="auth-overlay" class="wa-login-page">
+    <div class="wa-login-header-bar">
+      <div class="wa-header-brand">
+        <svg viewBox="0 0 39 39" width="30" height="30" fill="#25D366">
+          <path
+            d="M10.7 32.8l-1.6 5.8-6-1.6 2.3-5.2C3.9 28 2.3 23.3 2.3 18.3 2.3 9.4 9.6 2.1 18.5 2.1c8.9 0 16.2 7.3 16.2 16.2 0 8.9-7.3 16.2-16.2 16.2-2.6 0-5.1-.6-7.8-1.7zm15.6-10.3c-.4-.2-2.3-1.1-2.7-1.3-.4-.2-.6-.2-.9.2-.3.4-1 1.3-1.2 1.6-.2.3-.4.3-.8.1-.4-.2-1.7-.6-3.3-2-1.2-1.1-2-2.4-2.3-2.8-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.6.2-.2.3-.4.4-.6.1-.2.1-.4 0-.6s-.9-2.2-1.2-3c-.3-.8-.7-.7-.9-.7h-.8c-.3 0-.8.1-1.2.5-.4.4-1.5 1.5-1.5 3.6s1.6 4.1 1.8 4.4c.2.3 3.1 4.7 7.5 6.6 1.1.5 1.9.8 2.6 1 1.1.4 2.1.3 2.9.2.9-.1 2.8-1.1 3.2-2.2.4-1.1.4-2 .3-2.2-.1-.2-.3-.3-.7-.5z" />
+        </svg>
+        <span>WhatsApp</span>
+      </div>
+    </div>
+
+    <div class="wa-login-container">
+      <!-- QR Code Section -->
+      <div id="login-qr-section" class="wa-qr-main-card">
+        <div class="wa-qr-left">
+          <h2>Scan to log in</h2>
+          <ol class="wa-login-steps">
+            <li><span class="step-num">1</span><span>Scan the QR code with your phone's camera</span></li>
+            <li><span class="step-num">2</span><span>Tap the link to open <b>WhatsApp</b> <span
+                  class="wa-mini-icon">🟢</span></span></li>
+            <li><span class="step-num">3</span><span>Scan the QR code again to link to your account</span></li>
+          </ol>
+          <div style="margin-top: 22px; display: flex; gap: 18px;">
+            <a href="#" class="wa-phone-login-link" onclick="switchLoginView('phone'); return false;">Log in with phone
+              ></a>
+            <a href="#" class="wa-phone-login-link" onclick="switchLoginView('register'); return false;"
+              style="color: #00a884; font-weight: 700;">Create Account ></a>
+          </div>
+        </div>
+        <div class="wa-qr-right">
+          <div class="wa-qr-code-box" onclick="simulateQRScan()" title="Click to simulate scanning!">
+            <canvas id="whatsapp-qr-canvas"></canvas>
+          </div>
+          <p class="wa-scan-hint">Click QR code to simulate phone scan</p>
+        </div>
+      </div>
+
+      <!-- Phone Login Section -->
+      <div id="login-phone-section" class="wa-qr-main-card hidden">
+        <div style="width: 100%; max-width: 440px; margin: 0 auto;">
+          <h2>Log in with phone number</h2>
+          <form id="phone-form" onsubmit="requestOtp(event)">
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="text" id="auth-phone" placeholder="e.g. 8010713325" required class="custom-input-field" />
+            </div>
+            <button type="submit" class="btn-colorful-gradient">Click Here To Login!</button>
+          </form>
+
+          <form id="otp-form" class="hidden" onsubmit="verifyOtp(event)" style="margin-top: 15px;">
+            <div class="form-group">
+              <label>Enter 4-Digit SMS OTP <span id="simulated-otp-hint"
+                  style="color:#00a884; font-weight:700;"></span></label>
+              <input type="text" id="auth-otp" placeholder="1234" maxlength="4" required class="custom-input-field"
+                style="letter-spacing: 8px; text-align: center; font-size: 1.3rem;" />
+            </div>
+            <button type="submit" class="btn-colorful-gradient">Verify & Enter WhatsApp</button>
+          </form>
+          <div style="margin-top: 24px; text-align: center;">
+            <a href="#" class="wa-phone-login-link" onclick="switchLoginView('qr'); return false;">
+              < Back to QR Code Login</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register Section -->
+      <div id="login-register-section" class="wa-qr-main-card hidden">
+        <div style="width: 100%; max-width: 440px; margin: 0 auto;">
+          <h2>Create WhatsApp Account</h2>
+          <form onsubmit="handleRegister(event)">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Your Name</label>
+              <input type="text" id="reg-username" placeholder="e.g. Pradip Shinde" required
+                class="custom-input-field" />
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Mobile Number</label>
+              <input type="text" id="reg-phone" placeholder="e.g. 8010713325" required class="custom-input-field" />
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label>Password</label>
+              <input type="password" id="reg-password" placeholder="••••••••" required class="custom-input-field" />
+            </div>
+            <button type="submit" class="btn-colorful-gradient">Register & Enter WhatsApp</button>
+          </form>
+          <div style="margin-top: 24px; text-align: center;">
+            <a href="#" class="wa-phone-login-link" onclick="switchLoginView('qr'); return false;">
+              < Back to QR Code Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div id="app-container" class="app-container hidden">
+    <!-- Leftmost Icon Rail -->
+    <nav class="nav-rail">
+      <div class="nav-top">
+        <button class="nav-rail-btn active" id="rail-chats" onclick="switchSidebarTab('chats')" title="Chats">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path
+              d="M19.005 3.175H4.995c-1.1 0-2 .9-2 2v15.658l4.5-4.5h11.51c1.1 0 2-.9 2-2V5.175c0-1.1-.9-2-2-2zm0 11.5h-12.2l-2.8 2.8V5.175h15v9.5z" />
+          </svg>
+        </button>
+        <button class="nav-rail-btn" id="rail-calls" onclick="switchSidebarTab('calls')" title="Calls">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path
+              d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+          </svg>
+        </button>
+        <button class="nav-rail-btn" id="rail-status" onclick="switchSidebarTab('status')" title="Status">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0C9.33 11 10 10.33 10 9.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+          </svg>
+        </button>
+        <button class="nav-rail-btn" id="rail-channels" onclick="switchSidebarTab('channels')" title="Channels">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path
+              d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" />
+          </svg>
+        </button>
+        <button class="nav-rail-btn" id="rail-communities" onclick="switchSidebarTab('communities')"
+          title="Communities">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path
+              d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+          </svg>
+        </button>
+        <button class="nav-rail-btn ai-rail-btn" id="rail-meta-ai" onclick="openMetaAiChat()" title="Meta AI Chatbot">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 18a8 8 0 118-8 8 8 0 01-8 8zm1-13h-2v6h6v-2h-4z" />
+          </svg>
+        </button>
+      </div>
+      <div class="nav-bottom">
+        <button class="nav-rail-btn" onclick="toggleTheme()" title="Toggle Theme" id="theme-toggle-btn">☀️</button>
+        <div class="user-Badge" id="rail-user-avatar" onclick="openProfilePage()" title="Profile">U</div>
+      </div>
+    </nav>
+
+    <!-- Sidebar Panel -->
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div style="display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="openProfilePage()">
+          <div class="avatar" id="sidebar-my-avatar">U</div>
+          <h2 id="sidebar-my-title" style="font-size:1.1rem;">Chats</h2>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="icon-btn" onclick="openProfilePage()" title="Settings">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path
+                d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-box">
+        <input type="text" id="contact-search" placeholder="Search or start new chat" oninput="filterContacts()" />
+      </div>
+
+      <!-- Dynamic Sidebar Content Area -->
+      <div class="contact-list" id="sidebar-content-area"></div>
+
+      <!-- Bottom Navigation Bar (Chats, Reels, Post) -->
+      <div class="wa-bottom-nav">
+        <button class="wa-bot-btn active" id="nav-chats-btn" onclick="switchMainView('chats')">💬 Chats</button>
+        <button class="wa-bot-btn" id="nav-reels-btn" onclick="switchMainView('reels')">🎬 Reels</button>
+        <button class="wa-bot-btn upload-bot-btn" onclick="openUploadModal()">➕ Post Reel</button>
+      </div>
+    </aside>
+
+    <!-- Chat View -->
+    <main class="main-view" id="view-chats">
+      <div id="chat-empty-state" class="empty-state">
+        <div class="empty-icon">💬</div>
+        <h2>WhatsApp Web + Reels + Meta AI</h2>
+        <p>Select a contact, channel, or click Meta AI on the left to start chatting.</p>
+      </div>
+      <div id="active-chat-container" class="active-chat hidden">
+        <header class="chat-header">
+          <div class="chat-header-user">
+            <div class="avatar" id="active-chat-avatar">U</div>
+            <div>
+              <h3 id="active-chat-name">Contact Name</h3>
+              <span id="active-chat-status" class="status-text">offline</span>
+            </div>
+          </div>
+        </header>
+        <div class="messages-container" id="messages-container"></div>
+        <form class="message-composer" onsubmit="sendMessage(event)">
+          <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off"
+            oninput="handleTyping()" />
+          <button type="submit" class="send-btn">➤</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Reels View -->
+    <main class="main-view reels-view hidden" id="view-reels">
+      <div class="reels-top-bar">
+        <h2>🎬 Reels Feed (<span id="reels-count-badge">0</span>)</h2>
+        <button class="btn-upload-top" onclick="openUploadModal()">+ Upload Reel</button>
+      </div>
+      <div class="reels-feed-container" id="reels-feed-container"></div>
+    </main>
+
+    <!-- Full-Sized Profile View -->
+    <main class="main-view profile-full-view hidden" id="view-profile">
+      <header class="chat-header">
+        <div style="display:flex; align-items:center; gap:16px;">
+          <button class="icon-btn" onclick="switchMainView('chats')" style="font-size:1.2rem;">←</button>
+          <h2>Profile & Settings</h2>
+        </div>
+      </header>
+      <div class="profile-page-body">
+        <form class="profile-card-large" id="profile-settings-form" onsubmit="saveProfileSettings(event)">
+          <div class="profile-avatar-wrapper">
+            <div class="avatar profile-big-avatar" id="profile-page-avatar">U</div>
+            <label class="upload-photo-badge" title="Change Profile Photo">
+              📷
+              <input type="file" id="profile-photo-input" accept="image/*" onchange="handleProfilePhotoUpload(event)"
+                hidden />
+            </label>
+          </div>
+          <div class="profile-details-section">
+            <label for="profile-page-name">Your Name</label>
+            <input type="text" id="profile-page-name" class="profile-input-editable" required />
+
+            <label for="profile-page-about" style="margin-top:14px;">About / Bio</label>
+            <input type="text" id="profile-page-about" value="Hey there! I am using WhatsApp Reels."
+              class="profile-input-editable" required />
+
+            <label for="profile-page-phone" style="margin-top:14px;">Mobile Number</label>
+            <input type="text" id="profile-page-phone" class="profile-input-editable" readonly />
+
+            <div class="profile-actions-row">
+              <button type="submit" class="btn-save-profile">💾 Save Profile & Bio</button>
+              <span class="save-status-hint" id="profile-save-status">Saved automatically to storage</span>
+            </div>
+          </div>
+        </form>
+
+        <div class="profile-my-reels-section">
+          <h3>My Uploaded Reels (<span id="profile-my-reels-count">0</span>)</h3>
+          <div id="profile-my-reels-grid" class="my-reels-grid"></div>
+        </div>
+
+        <div style="margin-top:30px; text-align:center;">
+          <button class="btn-logout-danger" onclick="logout()">Log Out</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full-Screen Status Story Viewer Modal -->
+  <div id="status-viewer-modal" class="status-viewer-overlay hidden">
+    <div class="status-viewer-content">
+      <button class="close-btn status-close-btn" onclick="closeStatusViewer()">✕</button>
+      <div class="status-display-body" id="status-display-body"></div>
+    </div>
+  </div>
+
+  <!-- Status Upload Modal -->
+  <div id="status-modal" class="modal hidden">
+    <div class="modal-content upload-modal-card">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.4rem;">🟢</span>
+          <h3 style="font-size:1.2rem; font-weight:600;">Add Status Update</h3>
+        </div>
+        <button class="close-btn" onclick="closeStatusModal()">✕</button>
+      </div>
+      <form onsubmit="handleStatusSubmit(event)">
+        <div class="upload-dropzone" onclick="document.getElementById('status-image-file').click()">
+          <div id="status-preview-icon" style="font-size: 2.5rem; margin-bottom: 8px;">🖼️</div>
+          <p id="status-filename-text" style="font-size: 0.9rem; font-weight: 500;">Click to add photo or image status
+          </p>
+          <input type="file" id="status-image-file" accept="image/*" onchange="previewStatusFile(event)" hidden />
+        </div>
+        <div class="form-group" style="margin-top: 16px;">
+          <label style="font-weight: 600; font-size: 0.85rem; color: var(--text-secondary);">Status Caption /
+            Text</label>
+          <input type="text" id="status-text-input" placeholder="What's on your mind?..." required
+            class="custom-input-field" />
+        </div>
+        <button type="submit" class="btn-colorful-gradient">✨ Share Status</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Reel Modal -->
+  <div id="upload-modal" class="modal hidden">
+    <div class="modal-content upload-modal-card">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.4rem;">🎬</span>
+          <h3 style="font-size:1.2rem; font-weight:600;">Upload New Reel</h3>
+        </div>
+        <button class="close-btn" onclick="closeUploadModal()">✕</button>
+      </div>
+      <form id="upload-reel-form" onsubmit="handleReelUpload(event)">
+        <div class="upload-dropzone" onclick="document.getElementById('reel-video-file').click()">
+          <div id="upload-preview-icon" style="font-size: 2.5rem; margin-bottom: 8px;">📹</div>
+          <p id="upload-filename-text" style="font-size: 0.9rem; font-weight: 500;">Click to browse & select your video
+          </p>
+          <small style="color: var(--text-secondary); margin-top: 4px; display:block;">Saved persistently in IndexedDB
+            (supports MP4, WebM, MOV)</small>
+          <input type="file" id="reel-video-file" accept="video/*" required onchange="previewUploadFile(event)"
+            hidden />
+        </div>
+
+        <div class="form-group" style="margin-top: 16px;">
+          <label style="font-weight: 600; font-size: 0.85rem; color: var(--text-secondary);">Reel Caption</label>
+          <input type="text" id="reel-caption" placeholder="Write a catchy caption with #hashtags..." required
+            class="custom-input-field" />
+        </div>
+
+        <button type="submit" class="btn-colorful-gradient" id="upload-submit-btn">🚀 Publish Reel Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="share-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>➤ Share Reel to Chat</h3>
+        <button class="close-btn" onclick="closeShareModal()">✕</button>
+      </div>
+      <div id="share-contact-list" class="share-contact-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // ================= INDEXEDDB PERSISTENT STORAGE FOR REELS =================
+    const DB_NAME = "WhatsAppReelsDB";
+    const DB_VERSION = 1;
+    const REELS_STORE = "uploaded_reels";
+    let reelsDb = null;
+
+    function openReelsDB() {
+      return new Promise((resolve, reject) => {
+        if (reelsDb) return resolve(reelsDb);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(REELS_STORE)) {
+            db.createObjectStore(REELS_STORE, { keyPath: "id" });
+          }
+        };
+        request.onsuccess = (event) => {
+          reelsDb = event.target.result;
+          resolve(reelsDb);
+        };
+        request.onerror = (event) => {
+          console.error("IndexedDB error:", event.target.error);
+          reject(event.target.error);
+        };
+      });
+    }
+
+    async function saveUploadedReelToDB(reelRecord) {
+      const db = await openReelsDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(REELS_STORE, "readwrite");
+        const store = tx.objectStore(REELS_STORE);
+        store.put(reelRecord);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function updateReelInDB(reelRecord) {
+      if (!reelRecord.isMine) return;
+      const db = await openReelsDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(REELS_STORE, "readwrite");
+        const store = tx.objectStore(REELS_STORE);
+        store.put(reelRecord);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadUploadedReelsFromDB() {
+      try {
+        const db = await openReelsDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(REELS_STORE, "readonly");
+          const store = tx.objectStore(REELS_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = (e) => reject(e.target.error);
+        });
+      } catch (err) {
+        console.error("Failed to load reels from DB:", err);
+        return [];
+      }
+    }
+
+    // ================= STATE & STORAGE =================
+    let currentUser = null;
+    let generatedOtp = null;
+    let pendingPhone = "";
+    let currentSidebarTab = "chats";
+    let activeChatId = null;
+    let shareTargetReel = null;
+    let pendingStatusImage = null;
+    let activeBlobUrls = [];
+
+    const contacts = [
+      { id: "meta-ai", name: "Meta AI", status: "online", avatar: "✨", color: "#2563eb", lastMsg: "Ask me anything!", time: "Now", isAI: true },
+      { id: "c1", name: "Aarav Sharma", status: "online", avatar: "AS", color: "#00a884", lastMsg: "Did you check the new reels?", time: "10:42 AM" },
+      { id: "c2", name: "Priya Patel", status: "last seen today at 9:15 AM", avatar: "PP", color: "#9333ea", lastMsg: "Let's meet tomorrow!", time: "9:15 AM" },
+      { id: "c3", name: "Rohan Verma", status: "online", avatar: "RV", color: "#e11d48", lastMsg: "Sent you a video", time: "Yesterday" },
+      { id: "c4", name: "Tech Squad Group", status: "5 participants", avatar: "TS", color: "#d97706", lastMsg: "Vikram: Deployment is live 🚀", time: "Yesterday" }
+    ];
+
+    const chatHistories = {
+      "meta-ai": [
+        { from: "them", text: "Hi! I'm Meta AI. Ask me anything or share a reel with me!", time: "10:00 AM" }
+      ],
+      "c1": [
+        { from: "them", text: "Hey! Welcome to WhatsApp Web + Reels.", time: "10:40 AM" },
+        { from: "them", text: "Did you check the new reels?", time: "10:42 AM" }
+      ],
+      "c2": [
+        { from: "me", text: "Are we still on for the project review?", time: "9:10 AM" },
+        { from: "them", text: "Let's meet tomorrow!", time: "9:15 AM" }
+      ],
+      "c3": [
+        { from: "them", text: "Sent you a video", time: "Yesterday" }
+      ],
+      "c4": [
+        { from: "them", text: "Vikram: Deployment is live 🚀", time: "Yesterday" }
+      ]
+    };
+
+    const statuses = [
+      { id: "s1", user: "Aarav Sharma", avatar: "AS", time: "25 mins ago", text: "Enjoying the sunset vibes! 🌅", image: "" },
+      { id: "s2", user: "Priya Patel", avatar: "PP", time: "2 hours ago", text: "Coffee & coding ☕💻", image: "" }
+    ];
+
+    const sampleReels = [
+      {
+        id: "reel-sample-1",
+        author: "Nature Explorer",
+        authorAvatar: "NE",
+        caption: "Peaceful morning waves & golden light ✨ #nature #reels #vibes",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        likes: 142,
+        liked: false,
+        isMine: false,
+        timestamp: "2h ago"
+      },
+      {
+        id: "reel-sample-2",
+        author: "Urban Adventures",
+        authorAvatar: "UA",
+        caption: "City lights and fast rides 🚗💨 #adventure #nightlife",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        likes: 89,
+        liked: false,
+        isMine: false,
+        timestamp: "5h ago"
+      }
+    ];
+
+    let reelsData = [...sampleReels];
+
+    function getUserStorageKey(phone) {
+      return `wa_reels_profile_${phone || "default"}`;
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      localStorage.setItem("wa_reels_user", JSON.stringify(currentUser));
+      if (currentUser.phone) {
+        localStorage.setItem(getUserStorageKey(currentUser.phone), JSON.stringify(currentUser));
+      }
+    }
+
+    function loadSavedUserProfile(phone) {
+      const byPhone = localStorage.getItem(getUserStorageKey(phone));
+      if (byPhone) return JSON.parse(byPhone);
+      const lastUser = localStorage.getItem("wa_reels_user");
+      if (lastUser) {
+        const parsed = JSON.parse(lastUser);
+        if (!phone || parsed.phone === phone) return parsed;
+      }
+      return null;
+    }
+
+    async function hydrateReelsFromStorage() {
+      // Revoke old object URLs before rebuilding
+      activeBlobUrls.forEach((url) => URL.revokeObjectURL(url));
+      activeBlobUrls = [];
+
+      const savedReels = await loadUploadedReelsFromDB();
+      const hydratedMine = savedReels
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .map((item) => {
+          const blob = item.videoBlob instanceof Blob ? item.videoBlob : new Blob([item.videoBlob], { type: item.mimeType || "video/mp4" });
+          const objectUrl = URL.createObjectURL(blob);
+          activeBlobUrls.push(objectUrl);
+          return {
+            ...item,
+            videoUrl: objectUrl,
+            isMine: true
+          };
+        });
+
+      reelsData = [...hydratedMine, ...sampleReels];
+    }
+
+    // ================= INITIALIZATION =================
+    window.addEventListener("DOMContentLoaded", async () => {
+      generateLoginQR();
+      await openReelsDB().catch(() => { });
+      const savedUser = localStorage.getItem("wa_reels_user");
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        await enterApp();
+      }
+    });
+
+    function showToast(msg) {
+      const existing = document.querySelector(".toast-banner");
+      if (existing) existing.remove();
+      const div = document.createElement("div");
+      div.className = "toast-banner";
+      div.textContent = msg;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+
+    // ================= AUTHENTICATION =================
+    function generateLoginQR() {
+      const canvas = document.getElementById("whatsapp-qr-canvas");
+      if (canvas && window.QRious) {
+        new QRious({
+          element: canvas,
+          value: "https://whatsapp-reels-login.local/session-" + Math.floor(Math.random() * 100000),
+          size: 210,
+          foreground: "#111b21"
+        });
+      }
+    }
+
+    function switchLoginView(view) {
+      document.getElementById("login-qr-section").classList.add("hidden");
+      document.getElementById("login-phone-section").classList.add("hidden");
+      document.getElementById("login-register-section").classList.add("hidden");
+
+      if (view === "qr") document.getElementById("login-qr-section").classList.remove("hidden");
+      if (view === "phone") document.getElementById("login-phone-section").classList.remove("hidden");
+      if (view === "register") document.getElementById("login-register-section").classList.remove("hidden");
+    }
+
+    async function simulateQRScan() {
+      const existing = loadSavedUserProfile("8010713325");
+      currentUser = existing || {
+        name: "Pradip Shinde",
+        phone: "8010713325",
+        about: "Hey there! I am using WhatsApp Reels.",
+        photo: null
+      };
+      persistCurrentUser();
+      showToast("✅ QR Scanned! Logged in as " + currentUser.name);
+      await enterApp();
+    }
+
+    function requestOtp(e) {
+      e.preventDefault();
+      pendingPhone = document.getElementById("auth-phone").value.trim();
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("simulated-otp-hint").textContent = `(Demo OTP: ${generatedOtp})`;
+      document.getElementById("otp-form").classList.remove("hidden");
+      showToast("📩 OTP sent: " + generatedOtp);
+    }
+
+    async function verifyOtp(e) {
+      e.preventDefault();
+      const entered = document.getElementById("auth-otp").value.trim();
+      if (entered === generatedOtp || entered === "1234") {
+        const existing = loadSavedUserProfile(pendingPhone);
+        currentUser = existing || {
+          name: "User " + pendingPhone.slice(-4),
+          phone: pendingPhone,
+          about: "Hey there! I am using WhatsApp Reels.",
+          photo: null
+        };
+        persistCurrentUser();
+        await enterApp();
+      } else {
+        alert("Invalid OTP. Please enter " + generatedOtp);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-username").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const existing = loadSavedUserProfile(phone);
+      currentUser = {
+        name,
+        phone,
+        about: existing?.about || "Hey there! I am using WhatsApp Reels.",
+        photo: existing?.photo || null
+      };
+      persistCurrentUser();
+      showToast("🎉 Account saved!");
+      await enterApp();
+    }
+
+    async function enterApp() {
+      document.getElementById("auth-overlay").classList.add("hidden");
+      document.getElementById("app-container").classList.remove("hidden");
+      await hydrateReelsFromStorage();
+      updateUserUI();
+      renderSidebarContent();
+      renderReelsFeed();
+      renderProfileReels();
+    }
+
+    function logout() {
+      persistCurrentUser();
+      localStorage.removeItem("wa_reels_user");
+      currentUser = null;
+      document.getElementById("app-container").classList.add("hidden");
+      document.getElementById("auth-overlay").classList.remove("hidden");
+      switchLoginView("qr");
+    }
+
+    function updateUserUI() {
+      if (!currentUser) return;
+      const cleanName = (currentUser.name || "User").trim();
+      const initials = cleanName.split(/\s+/).map(n => n[0]).join("").toUpperCase().slice(0, 2);
+
+      const avatars = [
+        document.getElementById("rail-user-avatar"),
+        document.getElementById("sidebar-my-avatar"),
+        document.getElementById("profile-page-avatar")
+      ];
+
+      avatars.forEach(el => {
+        if (!el) return;
+        if (currentUser.photo) {
+          el.style.backgroundImage = `url(${currentUser.photo})`;
+          el.textContent = "";
+        } else {
+          el.style.backgroundImage = "none";
+          el.textContent = initials || "U";
+        }
+      });
+
+      document.getElementById("profile-page-name").value = cleanName;
+      document.getElementById("profile-page-phone").value = currentUser.phone || "";
+      document.getElementById("profile-page-about").value = currentUser.about || "Hey there! I am using WhatsApp Reels.";
+    }
+
+    function saveProfileSettings(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      const updatedName = document.getElementById("profile-page-name").value.trim();
+      const updatedAbout = document.getElementById("profile-page-about").value.trim();
+
+      if (!updatedName) {
+        alert("Please enter your name.");
+        return;
+      }
+
+      currentUser.name = updatedName;
+      currentUser.about = updatedAbout || "Hey there! I am using WhatsApp Reels.";
+      persistCurrentUser();
+      updateUserUI();
+
+      const statusHint = document.getElementById("profile-save-status");
+      if (statusHint) {
+        statusHint.textContent = "✅ Saved at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      showToast("✅ Profile name & bio saved!");
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById("theme-toggle-btn");
+      if (body.classList.contains("dark-mode")) {
+        body.classList.remove("dark-mode");
+        body.classList.add("light-mode");
+        btn.textContent = "🌙";
+      } else {
+        body.classList.remove("light-mode");
+        body.classList.add("dark-mode");
+        btn.textContent = "☀️";
+      }
+    }
+
+    // ================= NAVIGATION & VIEWS =================
+    function switchMainView(view) {
+      document.getElementById("view-chats").classList.add("hidden");
+      document.getElementById("view-reels").classList.add("hidden");
+      document.getElementById("view-profile").classList.add("hidden");
+
+      document.getElementById("nav-chats-btn").classList.remove("active");
+      document.getElementById("nav-reels-btn").classList.remove("active");
+
+      if (view !== "reels") {
+        document.querySelectorAll(".reel-video").forEach(v => v.pause());
+      }
+
+      if (view === "chats") {
+        document.getElementById("view-chats").classList.remove("hidden");
+        document.getElementById("nav-chats-btn").classList.add("active");
+      } else if (view === "reels") {
+        document.getElementById("view-reels").classList.remove("hidden");
+        document.getElementById("nav-reels-btn").classList.add("active");
+        renderReelsFeed();
+      } else if (view === "profile") {
+        document.getElementById("view-profile").classList.remove("hidden");
+        updateUserUI();
+        renderProfileReels();
+      }
+    }
+
+    function openProfilePage() {
+      switchMainView("profile");
+    }
+
+    function switchSidebarTab(tab) {
+      currentSidebarTab = tab;
+      document.querySelectorAll(".nav-rail-btn").forEach(btn => btn.classList.remove("active"));
+      const railBtn = document.getElementById("rail-" + tab);
+      if (railBtn) railBtn.classList.add("active");
+
+      const titles = {
+        chats: "Chats",
+        calls: "Calls",
+        status: "Status",
+        channels: "Channels",
+        communities: "Communities"
+      };
+      document.getElementById("sidebar-my-title").textContent = titles[tab] || "Chats";
+      switchMainView("chats");
+      renderSidebarContent();
+    }
+
+    function filterContacts() {
+      renderSidebarContent();
+    }
+
+    function renderSidebarContent() {
+      const container = document.getElementById("sidebar-content-area");
+      const query = (document.getElementById("contact-search").value || "").toLowerCase();
+      container.innerHTML = "";
+
+      if (currentSidebarTab === "chats") {
+        const filtered = contacts.filter(c => c.name.toLowerCase().includes(query));
+        filtered.forEach(c => {
+          const item = document.createElement("div");
+          item.className = "contact-item" + (activeChatId === c.id ? " active" : "");
+          item.onclick = () => openChat(c.id);
+          item.innerHTML = `
+            <div class="avatar" style="background:${c.color}">${c.avatar}</div>
+            <div class="contact-info">
+              <div class="contact-top">
+                <span class="contact-name">${c.name}</span>
+                <span class="contact-time">${c.time}</span>
+              </div>
+              <div class="contact-sub">${c.lastMsg}</div>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      } else if (currentSidebarTab === "status") {
+        const addBtn = document.createElement("div");
+        addBtn.className = "contact-item";
+        addBtn.onclick = () => document.getElementById("status-modal").classList.remove("hidden");
+        addBtn.innerHTML = `
+          <div class="avatar status-ring" style="background:#00a884">+</div>
+          <div class="contact-info">
+            <div class="contact-name">My Status</div>
+            <div class="contact-sub">Click to add status update</div>
+          </div>
+        `;
+        container.appendChild(addBtn);
+
+        statuses.forEach(st => {
+          const item = document.createElement("div");
+          item.className = "contact-item";
+          item.onclick = () => viewStatus(st);
+          item.innerHTML = `
+            <div class="avatar status-ring" style="background:#2563eb">${st.avatar}</div>
+            <div class="contact-info">
+              <div class="contact-name">${st.user}</div>
+              <div class="contact-sub">${st.time}</div>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      } else if (currentSidebarTab === "calls") {
+        container.innerHTML = `
+          <div class="contact-item">
+            <div class="avatar" style="background:#00a884">AS</div>
+            <div class="contact-info">
+              <div class="contact-name">Aarav Sharma</div>
+              <div class="contact-sub">↙ Incoming Video Call • Today, 10:15 AM</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="avatar" style="background:#9333ea">PP</div>
+            <div class="contact-info">
+              <div class="contact-name">Priya Patel</div>
+              <div class="contact-sub">↗ Outgoing Voice Call • Yesterday</div>
+            </div>
+          </div>
+        `;
+      } else if (currentSidebarTab === "channels") {
+        container.innerHTML = `
+          <div class="contact-item" onclick="openChat('meta-ai')">
+            <div class="avatar" style="background:#0284c7">📢</div>
+            <div class="contact-info">
+              <div class="contact-name">WhatsApp Official</div>
+              <div class="contact-sub">New Reels feature is now live! 🎬</div>
+            </div>
+          </div>
+        `;
+      } else if (currentSidebarTab === "communities") {
+        container.innerHTML = `
+          <div class="contact-item" onclick="openChat('c4')">
+            <div class="avatar" style="background:#d97706">👥</div>
+            <div class="contact-info">
+              <div class="contact-name">Creators & Developers Hub</div>
+              <div class="contact-sub">3 connected groups</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ================= CHAT FUNCTIONALITY =================
+    function openMetaAiChat() {
+      switchMainView("chats");
+      openChat("meta-ai");
+    }
+
+    function openChat(contactId) {
+      activeChatId = contactId;
+      const contact = contacts.find(c => c.id === contactId);
+      if (!contact) return;
+
+      document.getElementById("chat-empty-state").classList.add("hidden");
+      document.getElementById("active-chat-container").classList.remove("hidden");
+
+      const avatarEl = document.getElementById("active-chat-avatar");
+      avatarEl.textContent = contact.avatar;
+      avatarEl.style.background = contact.color;
+      document.getElementById("active-chat-name").textContent = contact.name;
+      document.getElementById("active-chat-status").textContent = contact.status;
+
+      renderSidebarContent();
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("messages-container");
+      container.innerHTML = "";
+      const msgs = chatHistories[activeChatId] || [];
+      msgs.forEach(m => {
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble " + (m.from === "me" ? "msg-out" : "msg-in");
+        bubble.innerHTML = `<div>${m.text}</div><span class="msg-time">${m.time}</span>`;
+        container.appendChild(bubble);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleTyping() { }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("message-input");
+      const text = input.value.trim();
+      if (!text || !activeChatId) return;
+
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (!chatHistories[activeChatId]) chatHistories[activeChatId] = [];
+      chatHistories[activeChatId].push({ from: "me", text, time: now });
+
+      const contact = contacts.find(c => c.id === activeChatId);
+      if (contact) {
+        contact.lastMsg = text;
+        contact.time = now;
+      }
+
+      input.value = "";
+      renderMessages();
+      renderSidebarContent();
+
+      if (activeChatId === "meta-ai") {
+        setTimeout(() => {
+          chatHistories["meta-ai"].push({
+            from: "them",
+            text: `Meta AI: That's awesome! You can upload and watch your own videos anytime in the 🎬 Reels tab.`,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          if (activeChatId === "meta-ai") renderMessages();
+        }, 650);
+      }
+    }
+
+    // ================= REELS & UPLOAD FUNCTIONALITY =================
+    function openUploadModal() {
+      document.getElementById("upload-modal").classList.remove("hidden");
+    }
+
+    function closeUploadModal() {
+      document.getElementById("upload-modal").classList.add("hidden");
+      document.getElementById("upload-reel-form").reset();
+      document.getElementById("upload-preview-icon").textContent = "📹";
+      document.getElementById("upload-filename-text").textContent = "Click to browse & select your video";
+    }
+
+    function previewUploadFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("upload-preview-icon").textContent = "✅";
+      document.getElementById("upload-filename-text").textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+    }
+
+    async function handleReelUpload(event) {
+      event.preventDefault();
+      const fileInput = document.getElementById("reel-video-file");
+      const captionInput = document.getElementById("reel-caption");
+      const submitBtn = document.getElementById("upload-submit-btn");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("Please select a video file first.");
+        return;
+      }
+
+      try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "⏳ Saving Reel...";
+
+        const authorName = currentUser ? currentUser.name : "You";
+        const authorInitials = authorName.trim().split(/\s+/).map(n => n[0]).join("").toUpperCase().slice(0, 2);
+        const reelId = "reel-" + Date.now();
+        const createdAt = Date.now();
+
+        const dbRecord = {
+          id: reelId,
+          author: authorName,
+          authorAvatar: authorInitials || "U",
+          caption: captionInput.value.trim(),
+          videoBlob: file,
+          mimeType: file.type || "video/mp4",
+          likes: 0,
+          liked: false,
+          isMine: true,
+          timestamp: "Just now",
+          createdAt
+        };
+
+        await saveUploadedReelToDB(dbRecord);
+        await hydrateReelsFromStorage();
+
+        closeUploadModal();
+        renderProfileReels();
+        showToast("🎉 Reel saved permanently! Now live in Reels.");
+        switchMainView("reels");
+      } catch (err) {
+        console.error("Error saving reel:", err);
+        alert("Could not save reel to storage. Try a smaller video file.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "🚀 Publish Reel Now";
+      }
+    }
+
+    function renderReelsFeed() {
+      const container = document.getElementById("reels-feed-container");
+      const badge = document.getElementById("reels-count-badge");
+      if (badge) badge.textContent = reelsData.length;
+
+      container.innerHTML = "";
+
+      if (reelsData.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🎬</div>
+            <h2>No Reels Yet</h2>
+            <p>Click "+ Upload Reel" to post your first reel!</p>
+          </div>
+        `;
+        return;
+      }
+
+      reelsData.forEach((reel, index) => {
+        const card = document.createElement("div");
+        card.className = "reel-card";
+        card.innerHTML = `
+          <video class="reel-video" src="${reel.videoUrl}" loop playsinline controls ${index === 0 ? "autoplay muted" : ""}></video>
+          <div class="reel-overlay-info">
+            <div class="reel-author-row">
+              <div class="reel-author-badge">${reel.authorAvatar}</div>
+              <div>
+                <strong>${reel.author}</strong>
+                <span style="font-size:0.75rem; color:#cbd5e1; margin-left:6px;">• ${reel.timestamp}</span>
+              </div>
+            </div>
+            <p class="reel-caption-text">${reel.caption}</p>
+          </div>
+          <div class="reel-actions-sidebar">
+            <div style="text-align:center;">
+              <button class="reel-action-btn ${reel.liked ? "liked" : ""}" onclick="toggleLikeReel('${reel.id}')">
+                ${reel.liked ? "❤️" : "🤍"}
+              </button>
+              <div class="reel-action-count">${reel.likes}</div>
+            </div>
+            <div style="text-align:center;">
+              <button class="reel-action-btn" onclick="openShareModal('${reel.id}')">➤</button>
+              <div class="reel-action-count">Share</div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function toggleLikeReel(reelId) {
+      const reel = reelsData.find(r => r.id === reelId);
+      if (!reel) return;
+      reel.liked = !reel.liked;
+      reel.likes += reel.liked ? 1 : -1;
+      renderReelsFeed();
+
+      if (reel.isMine) {
+        const savedList = await loadUploadedReelsFromDB();
+        const existing = savedList.find(item => item.id === reelId);
+        if (existing) {
+          existing.liked = reel.liked;
+          existing.likes = reel.likes;
+          await updateReelInDB(existing);
+        }
+      }
+    }
+
+    function openShareModal(reelId) {
+      shareTargetReel = reelsData.find(r => r.id === reelId);
+      if (!shareTargetReel) return;
+
+      const list = document.getElementById("share-contact-list");
+      list.innerHTML = "";
+      contacts.forEach(c => {
+        const row = document.createElement("div");
+        row.className = "share-contact-row";
+        row.innerHTML = `
+          <span><strong>${c.name}</strong></span>
+          <button class="btn-send-small" onclick="sendReelToContact('${c.id}')">Send</button>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById("share-modal").classList.remove("hidden");
+    }
+
+    function closeShareModal() {
+      document.getElementById("share-modal").classList.add("hidden");
+      shareTargetReel = null;
+    }
+
+    function sendReelToContact(contactId) {
+      if (!shareTargetReel) return;
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (!chatHistories[contactId]) chatHistories[contactId] = [];
+
+      chatHistories[contactId].push({
+        from: "me",
+        text: `🎬 Shared a Reel by ${shareTargetReel.author}: "${shareTargetReel.caption}"`,
+        time: now
+      });
+
+      const contact = contacts.find(c => c.id === contactId);
+      if (contact) {
+        contact.lastMsg = `🎬 Shared a Reel`;
+        contact.time = now;
+      }
+
+      closeShareModal();
+      showToast("➤ Reel shared to " + (contact ? contact.name : "chat"));
+      openChat(contactId);
+      switchMainView("chats");
+    }
+
+    // ================= PROFILE & STATUS =================
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentUser.photo = e.target.result;
+        persistCurrentUser();
+        updateUserUI();
+        showToast("📷 Profile photo saved!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderProfileReels() {
+      const myReels = reelsData.filter(r => r.isMine);
+      document.getElementById("profile-my-reels-count").textContent = myReels.length;
+      const grid = document.getElementById("profile-my-reels-grid");
+      grid.innerHTML = "";
+
+      if (myReels.length === 0) {
+        grid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1;">You haven't uploaded any reels yet.</p>`;
+        return;
+      }
+
+      myReels.forEach(reel => {
+        const thumb = document.createElement("div");
+        thumb.className = "my-reel-thumb";
+        thumb.onclick = () => switchMainView("reels");
+        thumb.innerHTML = `
+          <video src="${reel.videoUrl}" muted></video>
+          <div class="my-reel-thumb-caption">${reel.caption}</div>
+        `;
+        grid.appendChild(thumb);
+      });
+    }
+
+    function closeStatusModal() {
+      document.getElementById("status-modal").classList.add("hidden");
+      pendingStatusImage = null;
+    }
+
+    function previewStatusFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("status-preview-icon").textContent = "✅";
+      document.getElementById("status-filename-text").textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = e => { pendingStatusImage = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function handleStatusSubmit(event) {
+      event.preventDefault();
+      const text = document.getElementById("status-text-input").value.trim();
+      statuses.unshift({
+        id: "st-" + Date.now(),
+        user: currentUser ? currentUser.name : "My Status",
+        avatar: "ME",
+        time: "Just now",
+        text,
+        image: pendingStatusImage || ""
+      });
+      document.getElementById("status-text-input").value = "";
+      closeStatusModal();
+      renderSidebarContent();
+      showToast("🟢 Status shared!");
+    }
+
+    function viewStatus(st) {
+      const body = document.getElementById("status-display-body");
+      body.innerHTML = `
+        <h3 style="margin-bottom:12px; color:#00a884;">${st.user} • <small style="color:#8696a0;">${st.time}</small></h3>
+        ${st.image ? `<img src="${st.image}" style="max-width:100%; max-height:55vh; border-radius:10px; margin-bottom:14px;" />` : ""}
+        <p style="font-size:1.2rem; color:#fff;">${st.text}</p>
+      `;
+      document.getElementById("status-viewer-modal").classList.remove("hidden");
+    }
+
+    function closeStatusViewer() {
+      document.getElementById("status-viewer-modal").classList.add("hidden");
+    }
+  </script>
+  <p>thankyou</p>
+</body>
+
+</html>
